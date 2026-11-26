@@ -259,3 +259,6 @@ article .meta + h2{margin-top:4px}
 .historical-map{background:#e9ddc5}
 .reader-surface[data-theme=dark] .field{color:#e1d4c1}
 .reader-result{justify-content:flex-start}
+
+.exhibition-scene{padding-top:15px;margin-top:30px;border-top:1px solid var(--line)}
+.exhibition-scene .text-link{margin-top:9px}

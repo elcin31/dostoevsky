@@ -6,6 +6,7 @@ import { exhibitions, places, museum, historySource } from '@/content/history';
 import letters from '@/content/letters.json';
 import archivalImages from '@/content/archive-images.json';
 import { readingGuides } from '@/content/reading-guides';
+import { characterTurns } from '@/content/character-turns';
 
 export type SearchItem = { href: string; title: string; description: string; group: string; meta?: string; keywords?: string };
 type Section = { title: string; text: string; after?: number };
@@ -109,7 +110,7 @@ export const catalogue: Record<keyof typeof sections, Entry[]> = {
   })),
   characters: characters.map(([id, name, work, role, text, image]) => ({
     id, title: name, description: role, href: '/characters/' + id, meta: workItem(work).title, group: 'Персонажи', image: image ?? (illustratedCharacters.has(id) ? id : undefined), work,
-    sections: [{ title: 'Характер и роль', text }],
+    sections: [{ title: 'Характер и роль', text }, ...(characterTurns[id] ? [characterTurns[id]] : [])],
     sources: workEntries.find((item) => item.id === work)!.sources.slice(0,1),
     related: [workItem(work)],
   })),
@@ -138,7 +139,9 @@ export const catalogue: Record<keyof typeof sections, Entry[]> = {
   atlas: places.map(([id,title,,,date,kind,text,bio,work,source]) => ({
     id,title,description: text,href: '/atlas/' + id, group:'Атлас', meta: date + ' · ' + kind,
     sections: [], image: illustratedPlaces.has(id) ? id : id === 'fortress' ? 'alekseyev' : undefined,
-    sources: [['Биографический источник', source ?? historySource], frankSource],
+    sources: [['Биографический источник', source ?? historySource], frankSource,
+      ...(id === 'sennaya' ? [['Бенжамен Патерсен. Вид Сенной площади','https://commons.wikimedia.org/wiki/File:View_of_the_Sennaya_Square_in_Petersburg.jpg'] as [string,string]] : []),
+    ],
     related: [{ title: biography.find((item)=>item[0]===bio)![1], href: '/biography/' + bio, description: '', group: 'Биография' }, ...(work ? [workItem(work)] : [])],
   })),
 };

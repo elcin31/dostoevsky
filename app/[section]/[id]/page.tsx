@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { ArrowLeft, ArrowUpRight, BookOpen } from 'lucide-react';
 import { catalogue, sections } from '@/lib/catalogue';
 import { editionIds } from '@/lib/editions';
+import { exhibitionStories } from '@/content/exhibition-stories';
 import PageIntro from '@/components/page-intro';
 import ExhibitImage from '@/components/exhibit-image';
 import { Favorite, Spoiler, Visit } from '@/components/reader-controls';
@@ -49,7 +50,12 @@ export default async function Material({params}: {params: Promise<{ section: str
           const passage = <section><h2>{title}</h2><p>{text}</p></section>;
           return after && entry.work ? <Spoiler key={title} work={entry.work} after={after}>{passage}</Spoiler> : <section key={title}><h2>{title}</h2><p>{text}</p></section>;
         })}
-        {section === 'exhibitions' && id === 'petersburg' && <Link className="text-link" href="/atlas?city=petersburg">Петербургский маршрут <ArrowUpRight size={17} aria-hidden /></Link>}
+        {exhibition && exhibitionStories[id]?.map((scene) => <section className="exhibition-scene" key={scene.title}>
+          <h2>{scene.title}</h2>
+          {scene.image && <ExhibitImage image={scene.image} alt={scene.title}/>}
+          <p>{scene.text}</p>
+          {scene.href && <Link className="text-link" href={scene.href}>{scene.linkTitle} <ArrowUpRight size={17} aria-hidden /></Link>}
+        </section>)}
       </article>
       <aside className="article-aside">
         <h2>Источники</h2>
