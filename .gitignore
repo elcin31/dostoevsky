@@ -1,0 +1,12 @@
+/node_modules
+/.next
+/out
+/.vercel
+/.agents
+/.impeccable
+/.codex
+/test-results
+/playwright-report
+/next-env.d.ts
+*.tsbuildinfo
+.env*
