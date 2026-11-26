@@ -107,7 +107,7 @@ test('цитату можно найти, сохранить и скачать',
 
 test('пользовательские записи переносятся между браузерами', async ({ page, browser })=>{
   await page.goto('/reader');
-  let downloading=page.waitForEvent('download');
+  const downloading=page.waitForEvent('download');
   await page.getByRole('button',{name:'Экспортировать JSON'}).click();
   const downloadable=await downloading;
   const path=await downloadable.path();
@@ -118,4 +118,29 @@ test('пользовательские записи переносятся ме�
   await other.getByRole('button',{name:'Импортировать',exact:true}).click();
   await expect(other.getByText('Данные объединены с сохранёнными ранее.')).toBeVisible();
   await other.close();
+});
+
+test('исторические планы Петербурга открываются и масштабируются', async ({page})=>{
+  await page.goto('/atlas?city=petersburg');
+  const plan=page.locator('.historical-map');
+  await expect(plan.getByRole('img',{name:'План Мусницкого, 1868'})).toBeVisible();
+  await plan.getByRole('button',{name:'Увеличить масштаб'}).click();
+  await page.getByLabel('Издание карты').selectOption({label:'Английский план Петербурга, 1834'});
+  await expect(plan.getByRole('img',{name:'Английский план Петербурга, 1834'})).toBeVisible();
+  await page.getByRole('link',{name:'Карточка плана и источник'}).click();
+  await expect(page.getByRole('heading',{level:1,name:'Английский план Петербурга, 1834'})).toBeVisible();
+});
+
+test('читалка возвращает к абзацу после прокрутки и обновления', async ({page})=>{
+  await page.goto('/library/white-nights?chapter=2');
+  const paragraph=page.locator('#reader-p12');
+  await paragraph.scrollIntoViewIfNeeded();
+  await paragraph.evaluate((node)=>node.scrollIntoView({block:'start',behavior:'instant'}));
+  await expect.poll(async()=>page.evaluate(()=>{
+    const state=JSON.parse(localStorage.getItem('dostoevsky-reader-v1') ?? '{}');
+    return state.progress?.['white-nights']?.paragraph;
+  })).toMatch(/^p\d+$/);
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('dostoevsky-reader-v1')!).progress['white-nights'].paragraph as string);
+  await page.reload();
+  await expect(page.locator('#reader-'+saved)).toBeInViewport();
 });

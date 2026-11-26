@@ -84,6 +84,13 @@ const archive = letters.map((letter) => ({
   id: letter.id, title: letter.title, description: letter.description, group: 'Архив', meta: letter.meta,
   href: '/archive/' + letter.id, sections: [{ title: 'Публикация', text: 'Текст письма опубликован в пятнадцатом томе академического Собрания сочинений Достоевского. Датировка приведена по заголовку цифрового издания. По ссылке открываются текст и навигация к редакционным примечаниям.' }],
   sources: [['Письмо в академическом издании', letter.source], ['Письма. Оглавление тома', 'https://rvb.ru/dostoevski/tocvol15.htm']] as [string, string][],
+  related: 'related' in letter && typeof letter.related === 'string' ? [{
+    href: letter.related,
+    title: letter.related.startsWith('/works/') ? workItem(letter.related.split('/').at(-1)!).title :
+      biography.find(([id])=>letter.related.endsWith('/'+id))?.[1] ?? 'Биографический очерк',
+    group: 'Связанный материал', description: '',
+  }] : [],
+
 }));
 
 const images: Entry[] = [

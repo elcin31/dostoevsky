@@ -37,7 +37,7 @@ function isRecord(value: unknown): value is Record<string, unknown> { return !!v
 const text = (value: unknown, length = 5000): value is string => typeof value === 'string' && value.length <= length;
 const index = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 const safeId = (value: string) => /^[a-z0-9][a-z0-9-]*$/u.test(value);
-const localPath = (value: unknown): value is string => text(value, 180) && /^\/[a-z0-9/-]+$/u.test(value);
+const localPath = (value: unknown): value is string => text(value, 180) && /^\/[a-z0-9][a-z0-9/-]*$/u.test(value);
 function notes(value: unknown): value is SavedNote[] {
   return Array.isArray(value) && value.length <= 2500 && value.every((item) => isRecord(item) && text(item.id, 180) && text(item.work, 100) && safeId(item.work) && index(item.chapter) && text(item.paragraph, 100) && text(item.excerpt) && text(item.note));
 }

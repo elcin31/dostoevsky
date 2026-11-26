@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { Map as LeafletMap, CircleMarker } from 'leaflet';
 import { useEffect, useRef, useState } from 'react';
 import { places } from '@/content/history';
+import HistoricPlans from './historic-plans';
 
 const localIds = new Set(['petersburg','castle','fortress','semyonovsky','kuznechny','sennaya','rask-house','k-market','lavra','trinity']);
 
@@ -23,8 +24,9 @@ export default function AtlasMap({ initialPlace, initialCity }: { initialPlace?:
     let map: LeafletMap | undefined;
     void import('leaflet').then(async (L) => {
       if (cancelled || !surface.current) return;
-      map = L.map(surface.current,{scrollWheelZoom:false,zoomSnap:.5, attributionControl:true});
+      map = L.map(surface.current,{scrollWheelZoom:false,zoomSnap:.5, attributionControl:true, zoomControl:false});
       mapRef.current = map;
+      L.control.zoom({ zoomInTitle:'Увеличить масштаб', zoomOutTitle:'Уменьшить масштаб' }).addTo(map);
       map.attributionControl.setPrefix(false);
       if (city) {
         map.setView([59.933,30.338],12.5);
@@ -89,5 +91,6 @@ export default function AtlasMap({ initialPlace, initialCity }: { initialPlace?:
         <div className="page-actions"><Link className="control" href={'/atlas/'+selected}>Об этом месте</Link><Link className="text-link" href={'/biography/'+place[7]}>Биографический очерк</Link></div>
       </div>
     </div>
+    {city && <HistoricPlans />}
   </>;
 }

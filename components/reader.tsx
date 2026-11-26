@@ -46,7 +46,7 @@ export default function Reader({work}: {work: string}) {
     const explicit = loc.has('chapter') ? Number(loc.get('chapter')) - 1 : NaN;
     const position = saved.progress[work];
     const chapter = Number.isInteger(explicit) ? explicit : position?.chapter ?? 0;
-    const paragraph = loc.get('paragraph') ?? (!Number.isInteger(explicit) ? position?.paragraph ?? '' : '');
+    const paragraph = loc.get('paragraph') ?? (position?.chapter === chapter ? position.paragraph : '');
     setTarget({ chapter: Math.min(Math.max(0, chapter), chapters.length - 1), paragraph });
     setReady(true);
   }, [ready, chapters, saved.progress, work]);
@@ -58,6 +58,45 @@ export default function Reader({work}: {work: string}) {
   }, [target, ready]);
 
   const current = chapters[target.chapter];
+
+  useEffect(() => {
+    if (!ready || !current || !paper.current) return;
+    const article = paper.current;
+    const scrollSurface = surface.current;
+    const blocks = Array.from(article.querySelectorAll<HTMLParagraphElement>('[data-paragraph]'));
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let last = target.paragraph;
+
+    function remember() {
+      const top = Math.min(125, window.innerHeight * .22);
+      const passage = article.getBoundingClientRect();
+      if (passage.top > top || passage.bottom < top) return;
+      const visible = blocks.find((block) => block.getBoundingClientRect().bottom >= top);
+      const paragraph = visible?.dataset.paragraph;
+      if (!paragraph || paragraph === last) return;
+      last = paragraph;
+      saveReader((state) => ({ ...state, progress: { ...state.progress,
+        [work]: { chapter: target.chapter, paragraph, updated: Date.now() },
+      } }));
+    }
+    function onScroll() {
+      if (timer !== undefined) clearTimeout(timer);
+      timer = setTimeout(remember, 190);
+    }
+    function onPageHide() {
+      if (timer !== undefined) remember();
+    }
+
+    window.addEventListener('scroll', onScroll, { passive:true });
+    scrollSurface?.addEventListener('scroll', onScroll, { passive:true });
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      if (timer !== undefined) clearTimeout(timer);
+      window.removeEventListener('scroll',onScroll);
+      scrollSurface?.removeEventListener('scroll',onScroll);
+      window.removeEventListener('pagehide',onPageHide);
+    };
+  }, [ready,current,target.chapter,target.paragraph,work]);
   const hits = useMemo(() => {
     const needle = normalize(query);
     if (needle.length < 2) return [];
@@ -102,7 +141,9 @@ export default function Reader({work}: {work: string}) {
       setStatus('Введите заметку или выделите фрагмент текста.');
       return;
     }
-    const paragraph = selection?.paragraph || target.paragraph || current.paragraphs[0]?.id || '';
+    const cursor = saved.progress[work];
+    const readingParagraph = cursor?.chapter === target.chapter ? cursor.paragraph : '';
+    const paragraph = selection?.paragraph || readingParagraph || target.paragraph || current.paragraphs[0]?.id || '';
     const item: SavedNote = { id: crypto.randomUUID(), work, chapter:target.chapter, paragraph, excerpt:selection?.excerpt ?? '', note: kind === 'notes' ? note.trim() : '' };
     saveReader((state)=>({...state,[kind]:[...state[kind],item],progress:{...state.progress,[work]:{chapter:target.chapter,paragraph,updated:Date.now()}}}));
     setStatus(kind === 'bookmarks' ? 'Закладка сохранена.' : 'Фрагмент или заметка сохранены.');

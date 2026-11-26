@@ -70,5 +70,50 @@
     "date": "1794",
     "kind": "Живопись",
     "license": "Общественное достояние"
+  },
+  {
+    "id": "petersburg-plan-1853",
+    "title": "План Петербурга, 1853",
+    "description": "Карта Петербурга середины XIX века, когда Достоевский находился в Сибири. Скан позволяет сопоставить очертания островов и центральных улиц с планами следующих десятилетий.",
+    "date": "1853",
+    "kind": "Карта",
+    "license": "Общественное достояние",
+    "source": "https://commons.wikimedia.org/wiki/File:Plan_SPb_1853.jpg"
+  },
+  {
+    "id": "petersburg-plan-1868",
+    "title": "План Петербурга Мусницкого, 1868",
+    "description": "Петербургский план времени выхода «Идиота». На сравнении с современной картой видны изменения городской планировки и названий улиц.",
+    "date": "1868",
+    "kind": "Карта",
+    "license": "Общественное достояние",
+    "source": "https://commons.wikimedia.org/wiki/File:Plan_of_Saint-Petersburg_by_Musnitsky%2C_1868.jpg"
+  },
+  {
+    "id": "petersburg-plan-1871",
+    "title": "План Санкт-Петербурга, 1871",
+    "description": "Карта издания начала 1870-х годов, когда семья Достоевских вернулась в Россию и вновь поселилась в Петербурге.",
+    "date": "1871",
+    "kind": "Карта",
+    "license": "Общественное достояние",
+    "source": "https://commons.wikimedia.org/wiki/File:Plan_SPB_1871.jpg"
+  },
+  {
+    "id": "petersburg-plan-1834",
+    "title": "Английский план Петербурга, 1834",
+    "description": "Англоязычный план центра Петербурга до переезда Достоевского в столицу и поступления в Главное инженерное училище.",
+    "date": "1834",
+    "kind": "Карта",
+    "license": "Общественное достояние",
+    "source": "https://commons.wikimedia.org/wiki/File:English_map_of_St._Petersburg_in_1834.jpg"
+  },
+  {
+    "id": "vallotton",
+    "title": "Феликс Валлоттон. Портрет Достоевского",
+    "description": "Посмертная гравюра Феликса Валлоттона. Экземпляр хранится в отделе эстампов и фотографии Национальной библиотеки Франции, DC-292 (C, 2 bis)-FOL.",
+    "date": "1895",
+    "kind": "Гравюра",
+    "license": "Общественное достояние",
+    "source": "https://commons.wikimedia.org/wiki/File:A_Th._Dostoiewski_-_estampe_-_F%C3%A9lix_Vallotton_-_btv1b6951710b.jpg"
   }
 ]
